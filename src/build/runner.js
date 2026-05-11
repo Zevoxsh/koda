@@ -25,7 +25,7 @@ CMD ["python", "app.py"]`;
     case 'static':
       return `FROM nginx:alpine
 COPY . /usr/share/nginx/html
-EXPOSE 80`;
+EXPOSE ${containerPort}`;
     case 'dockerfile':
     default:
       return null;
@@ -34,7 +34,7 @@ EXPOSE 80`;
 
 async function appendLog(deploymentId, text) {
   await pool.query(
-    'UPDATE deployments SET logs = logs || $1 WHERE id = $2',
+    'UPDATE deployments SET logs = COALESCE(logs, \'\') || $1 WHERE id = $2',
     [text, deploymentId]
   );
 }
@@ -43,13 +43,13 @@ async function cloneRepo(repoFullName, token, commitSha, destDir) {
   const url = `https://${token}@github.com/${repoFullName}.git`;
   await simpleGit().clone(url, destDir, ['--depth', '1']);
   if (commitSha && commitSha !== 'manual') {
-    await simpleGit(destDir).checkout(commitSha).catch(() => {});
+    await simpleGit(destDir).checkout(commitSha).catch(e => console.warn('checkout failed:', e.message));
   }
 }
 
 async function buildImage(tag, contextDir, deploymentId) {
   return new Promise((resolve, reject) => {
-    docker.buildImage({ context: contextDir, src: ['.'] }, { t: tag }, (err, stream) => {
+    docker.buildImage({ context: contextDir }, { t: tag }, (err, stream) => {
       if (err) return reject(err);
       docker.modem.followProgress(
         stream,
@@ -95,6 +95,7 @@ async function deploy(project, deploymentId) {
     await pool.query('UPDATE deployments SET status = $1 WHERE id = $2', ['building', deploymentId]);
 
     const { rows: [deployment] } = await pool.query('SELECT * FROM deployments WHERE id = $1', [deploymentId]);
+    if (!deployment) throw new Error(`Deployment ${deploymentId} not found`);
     const { rows: [user] } = await pool.query('SELECT * FROM users WHERE id = $1', [project.user_id]);
 
     await appendLog(deploymentId, `Cloning ${project.repo_full_name}@${project.branch}...\n`);
