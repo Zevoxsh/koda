@@ -25,9 +25,19 @@ async function runMigrations() {
     );
     if (rows.length === 0) {
       const sql = fs.readFileSync(path.join(migrationsDir, file), 'utf8');
-      await pool.query(sql);
-      await pool.query('INSERT INTO schema_migrations (version) VALUES ($1)', [version]);
-      console.log(`Applied migration ${file}`);
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        await client.query(sql);
+        await client.query('INSERT INTO schema_migrations (version) VALUES ($1)', [version]);
+        await client.query('COMMIT');
+        console.log(`Applied migration ${file}`);
+      } catch (e) {
+        await client.query('ROLLBACK');
+        throw e;
+      } finally {
+        client.release();
+      }
     }
   }
 }
