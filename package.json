@@ -1,0 +1,27 @@
+{
+  "name": "koda",
+  "version": "1.0.0",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "jest --runInBand"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^9.0.0",
+    "@fastify/formbody": "^7.0.0",
+    "@fastify/session": "^10.0.0",
+    "@fastify/view": "^9.0.0",
+    "dockerode": "^4.0.0",
+    "dotenv": "^16.0.0",
+    "ejs": "^3.1.9",
+    "fastify": "^4.0.0",
+    "fastify-plugin": "^4.5.0",
+    "pg": "^8.11.0",
+    "simple-git": "^3.20.0"
+  },
+  "devDependencies": {
+    "jest": "^29.0.0",
+    "supertest": "^6.0.0"
+  }
+}
