@@ -49,7 +49,7 @@ async function cloneRepo(repoFullName, token, commitSha, destDir) {
 
 async function buildImage(tag, contextDir, deploymentId) {
   return new Promise((resolve, reject) => {
-    docker.buildImage({ context: contextDir }, { t: tag }, (err, stream) => {
+    docker.buildImage({ context: contextDir, src: require('fs').readdirSync(contextDir) }, { t: tag }, (err, stream) => {
       if (err) return reject(err);
       docker.modem.followProgress(
         stream,
