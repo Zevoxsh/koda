@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head><title>Koda</title></head>
+<body>
+<h1>Koda</h1>
+<p>Logged in as <strong><%= user.username %></strong> | <a href="/auth/logout">Logout</a></p>
+<a href="/projects/new">+ New Project</a>
+<hr>
+<% if (projects.length === 0) { %>
+  <p>No projects yet. <a href="/projects/new">Create one</a>.</p>
+<% } %>
+<% projects.forEach(function(p) { %>
+  <div>
+    <a href="/projects/<%= p.id %>"><strong><%= p.name %></strong></a>
+    &mdash; <%= p.repo_full_name %>:<%= p.branch %>
+    &mdash; port <%= p.assigned_port %>
+    &mdash; <%= p.last_status || 'never deployed' %>
+  </div>
+<% }) %>
+</body>
+</html>

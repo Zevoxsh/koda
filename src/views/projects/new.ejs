@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head><title>New Project — Koda</title></head>
+<body>
+<h1>New Project</h1>
+<a href="/">Back</a>
+<hr>
+<form method="POST" action="/projects">
+  <p><label>Name: <input name="name" required></label></p>
+  <p><label>GitHub Repo (owner/repo): <input name="repo_full_name" placeholder="owner/repo" required></label></p>
+  <p><label>Branch: <input name="branch" value="main"></label></p>
+  <p><label>Build command (leave blank for auto-detect): <input name="build_command"></label></p>
+  <p><label>Container port: <input name="container_port" type="number" value="3000"></label></p>
+  <p><button type="submit">Create Project</button></p>
+</form>
+</body>
+</html>

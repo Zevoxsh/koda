@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head><title>Deployment <%= deployment.id %> — Koda</title></head>
+<body>
+<h1>Deployment #<%= deployment.id %></h1>
+<a href="javascript:history.back()">Back</a>
+<hr>
+<p>Commit: <code><%= deployment.commit_sha %></code></p>
+<p>Message: <%= deployment.commit_message %></p>
+<p>Status: <strong id="status"><%= deployment.status %></strong></p>
+<h2>Logs</h2>
+<pre id="logs" style="white-space:pre-wrap"><%= deployment.logs %></pre>
+
+<% if (deployment.status === 'queued' || deployment.status === 'building') { %>
+<script>
+(function() {
+  var id = <%= deployment.id %>;
+  var statusEl = document.getElementById('status');
+  var logsEl = document.getElementById('logs');
+  var timer = setInterval(function() {
+    fetch('/api/deployments/' + id)
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        statusEl.textContent = d.status;
+        logsEl.textContent = d.logs;
+        logsEl.scrollTop = logsEl.scrollHeight;
+        if (d.status !== 'queued' && d.status !== 'building') {
+          clearInterval(timer);
+        }
+      });
+  }, 2000);
+})();
+</script>
+<% } %>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head><title><%= project.name %> — Koda</title></head>
+<body>
+<h1><%= project.name %></h1>
+<a href="/">Back</a>
+<hr>
+<p>Repo: <code><%= project.repo_full_name %>:<%= project.branch %></code></p>
+<p>Assigned port: <strong><%= project.assigned_port %></strong></p>
+<p>Webhook URL: <code>http://YOUR_SERVER/webhook</code></p>
+<p>Webhook secret: <code><%= project.webhook_secret %></code></p>
+
+<form method="POST" action="/projects/<%= project.id %>/deploy">
+  <button type="submit">Deploy Now</button>
+</form>
+
+<form method="POST" action="/projects/<%= project.id %>/delete"
+      onsubmit="return confirm('Delete this project and stop its container?')">
+  <button type="submit">Delete Project</button>
+</form>
+
+<h2>Deployments</h2>
+<% if (deployments.length === 0) { %>
+  <p>No deployments yet.</p>
+<% } %>
+<% deployments.forEach(function(d) { %>
+  <div>
+    <a href="/deployments/<%= d.id %>"><code><%= d.commit_sha.substring(0, 7) %></code></a>
+    &mdash; <%= d.commit_message %>
+    &mdash; <strong><%= d.status %></strong>
+    &mdash; <%= d.created_at %>
+  </div>
+<% }) %>
+</body>
+</html>
