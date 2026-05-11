@@ -6,12 +6,19 @@
 <a href="/">Back</a>
 <hr>
 <form method="POST" action="/projects">
-  <p><label>Name: <input name="name" required></label></p>
-  <p><label>GitHub Repo (owner/repo): <input name="repo_full_name" placeholder="owner/repo" required></label></p>
-  <p><label>Branch: <input name="branch" value="main"></label></p>
-  <p><label>Build command (leave blank for auto-detect): <input name="build_command"></label></p>
-  <p><label>Container port: <input name="container_port" type="number" value="3000"></label></p>
-  <p><button type="submit">Create Project</button></p>
+  <p>
+    <label>GitHub Repo:
+      <select name="repo_full_name" required>
+        <option value="">-- Selectionner un repo --</option>
+        <% repos.forEach(function(r) { %>
+          <option value="<%= r.full_name %>"><%= r.full_name %> (<%= r.default_branch %>)</option>
+        <% }) %>
+      </select>
+    </label>
+  </p>
+  <p><label>Build command (vide = auto-detection): <input name="build_command"></label></p>
+  <p><label>Port du container: <input name="container_port" type="number" value="3000"></label></p>
+  <p><button type="submit">Creer le projet</button></p>
 </form>
 </body>
 </html>

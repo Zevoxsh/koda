@@ -7,8 +7,7 @@
 <hr>
 <p>Repo: <code><%= project.repo_full_name %>:<%= project.branch %></code></p>
 <p>Assigned port: <strong><%= project.assigned_port %></strong></p>
-<p>Webhook URL: <code>http://YOUR_SERVER/webhook</code></p>
-<p>Webhook secret: <code><%= project.webhook_secret %></code></p>
+<p>Webhook GitHub: <% if (project.github_hook_id) { %><span>✓ configure automatiquement</span><% } else { %><span>non configure (WEBHOOK_BASE_URL manquant)</span><% } %></p>
 
 <form method="POST" action="/projects/<%= project.id %>/deploy">
   <button type="submit">Deploy Now</button>
