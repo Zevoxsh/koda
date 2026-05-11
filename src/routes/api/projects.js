@@ -31,6 +31,9 @@ async function projectsRoutes(fastify) {
 
   fastify.post('/projects', { preHandler: requireAuth }, async (req, reply) => {
     const { name, repo_full_name, branch, build_command, output_dir, env_vars, container_port } = req.body;
+    if (!name || !repo_full_name) {
+      return reply.code(400).send({ error: 'name and repo_full_name are required' });
+    }
     const webhookSecret = crypto.randomBytes(32).toString('hex');
     const assignedPort = await allocatePort();
 
